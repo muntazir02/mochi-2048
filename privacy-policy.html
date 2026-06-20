@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Mochi 2048</title>
+  <meta name="description" content="Mochi 2048 collects no data, makes no network calls, and stores only your best score locally on your device.">
+  <style>
+    :root {
+      --canvas:    #F7F2E9;
+      --board:     #E9DDC9;
+      --cell:      #DBCDB5;
+      --text:      #3A332B;
+      --text-sub:  #8A7E6E;
+      --accent:    #F2724B;
+      --on-accent: #FFFFFF;
+      --fill:      #EFE6D6;
+      --shadow:    rgba(58,51,43,0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas:    #141210;
+        --board:     #211C17;
+        --cell:      #2C261F;
+        --text:      #F4ECDF;
+        --text-sub:  #A99E8C;
+        --accent:    #FF8A5B;
+        --on-accent: #1A120C;
+        --fill:      #262019;
+        --shadow:    rgba(0,0,0,0.30);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-family: ui-rounded, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--cell);
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 20px; list-style: none; }
+    .nav-links a {
+      font-size: 0.9375rem;
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    main { flex: 1; padding: 56px 20px 80px; }
+
+    .page-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Page header */
+    .page-header {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--cell);
+    }
+    .page-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .page-header h1 {
+      font-size: clamp(1.875rem, 5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .page-header .meta {
+      font-size: 0.875rem;
+      color: var(--text-sub);
+    }
+
+    /* Summary card */
+    .summary-card {
+      background: var(--fill);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 48px;
+    }
+    .summary-card h2 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .summary-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .summary-list li {
+      display: flex;
+      gap: 12px;
+      font-size: 0.9375rem;
+      line-height: 1.50;
+    }
+    .check { color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+    /* Body content */
+    .prose section {
+      margin-bottom: 40px;
+    }
+    .prose h2 {
+      font-size: 1.3125rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 12px;
+    }
+    .prose p, .prose li {
+      font-size: 1.0rem;
+      line-height: 1.65;
+      color: var(--text-sub);
+    }
+    .prose p + p { margin-top: 12px; }
+    .prose ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prose ul li {
+      display: flex;
+      gap: 10px;
+    }
+    .prose ul li::before {
+      content: "–";
+      color: var(--accent);
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    .prose strong { color: var(--text); font-weight: 600; }
+    .prose a { color: var(--accent); }
+
+    /* Divider */
+    hr { border: none; border-top: 1px solid var(--cell); margin: 40px 0; }
+
+    footer {
+      border-top: 1px solid var(--cell);
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      list-style: none;
+    }
+    .footer-links a {
+      font-size: 0.875rem;
+      color: var(--text-sub);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.8125rem; color: var(--text-sub); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Mochi 2048</a>
+  <ul class="nav-links">
+    <li><a href="support.html">Support</a></li>
+    <li><a href="index.html">Home</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <p class="page-label">Legal</p>
+      <h1>Privacy Policy</h1>
+      <p class="meta">Effective date: June 20, 2026 &nbsp;·&nbsp; App: Mochi 2048 &nbsp;·&nbsp; Developer: Muntazir Mehdi</p>
+    </div>
+
+    <div class="summary-card">
+      <h2>The short version</h2>
+      <ul class="summary-list">
+        <li><span class="check">✓</span> We collect no personal data — not your name, email, location, or anything else.</li>
+        <li><span class="check">✓</span> We do no tracking — no analytics, no ad identifiers, no fingerprinting.</li>
+        <li><span class="check">✓</span> The app makes zero network calls. It works fully offline and never contacts any server.</li>
+        <li><span class="check">✓</span> The only thing stored is your best score, locally on your device in Apple's standard UserDefaults. It never leaves your device.</li>
+        <li><span class="check">✓</span> There are no third-party SDKs of any kind in the app — no ads, no analytics, no crash reporters.</li>
+      </ul>
+    </div>
+
+    <div class="prose">
+
+      <section>
+        <h2>1. Overview</h2>
+        <p>
+          Mochi 2048 is a puzzle game built on iOS using SwiftUI. It contains zero third-party SDKs.
+          Privacy is not a feature we bolted on — it is a constraint baked into the architecture.
+          The app is designed to be incapable of collecting or transmitting data, because it never
+          makes a network call.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Data we collect</h2>
+        <p><strong>None.</strong></p>
+        <p>
+          Mochi 2048 does not collect, store, process, or transmit any personal information.
+          This includes but is not limited to:
+        </p>
+        <ul>
+          <li>Name, email address, or any account information (there is no account)</li>
+          <li>Location, IP address, or device identifiers</li>
+          <li>Usage data, session length, or gameplay statistics</li>
+          <li>Crash reports or diagnostics sent to any external service</li>
+          <li>Any information about how you use the app</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Local storage</h2>
+        <p>
+          The app stores exactly one piece of data on your device: your <strong>best score</strong>.
+          This is written to Apple's standard <code>UserDefaults</code> — the same mechanism iOS uses
+          to store app preferences. It is stored locally on your iPhone, is never transmitted anywhere,
+          and is cleared when you delete the app.
+        </p>
+        <p>
+          No other data is written to your device's storage.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Network activity</h2>
+        <p>
+          Mochi 2048 makes <strong>zero network calls</strong>. The app does not connect to the
+          internet at any point during its operation. There are no servers, no APIs, no CDNs, and
+          no remote configuration endpoints. The app works fully offline and does not require an
+          internet connection.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Third-party SDKs and services</h2>
+        <p>
+          There are <strong>no third-party SDKs</strong> in Mochi 2048 — no advertising frameworks,
+          no analytics frameworks, no crash-reporting services, and no social SDKs. The app is built
+          entirely using Apple's own frameworks (SwiftUI, UIKit, Core Haptics) and contains no
+          external code.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. Advertising</h2>
+        <p>
+          Mochi 2048 contains <strong>no advertising</strong> of any kind. There are no banner ads,
+          interstitial ads, rewarded videos, or any other ad format. There is no ad SDK and no
+          Advertising Identifier (IDFA) is accessed or used.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. Children</h2>
+        <p>
+          Because the app collects no data from anyone, there are no special considerations for
+          users under 13. Mochi 2048 is appropriate for all ages and complies with the
+          Children's Online Privacy Protection Act (COPPA) by virtue of collecting nothing.
+        </p>
+      </section>
+
+      <section>
+        <h2>8. Apple's privacy practices</h2>
+        <p>
+          When you download Mochi 2048 through the App Store, Apple processes the transaction
+          subject to their own privacy policy. The app itself plays no role in that process.
+          Refer to <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>
+          for details on what Apple collects in connection with App Store purchases and downloads.
+        </p>
+      </section>
+
+      <hr>
+
+      <section>
+        <h2>9. Changes to this policy</h2>
+        <p>
+          If we ever change what data the app handles, this policy will be updated and a new
+          effective date will be shown at the top of this page. Given the no-network architecture,
+          any change that introduces data collection would require a significant architectural
+          change to the app itself.
+        </p>
+      </section>
+
+      <section>
+        <h2>10. Contact</h2>
+        <p>
+          Questions about this privacy policy? Reach us at:
+          <br><br>
+          <strong>Muntazir Mehdi</strong><br>
+          <a href="mailto:muntazir02@gmail.com">muntazir02@gmail.com</a>
+        </p>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="support.html">Support</a></li>
+    <li><a href="privacy-policy.html">Privacy Policy</a></li>
+  </ul>
+  <p class="footer-copy">&copy; 2026 Muntazir Mehdi. Mochi 2048.</p>
+</footer>
+
+</body>
+</html>

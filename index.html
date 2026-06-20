@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mochi 2048 — The only 2048 that feels like Apple built it</title>
+  <meta name="description" content="Buttery spring physics, a real merge pop, and absolutely zero ads or tracking. Free, forever.">
+  <style>
+    :root {
+      --canvas:       #F7F2E9;
+      --board:        #E9DDC9;
+      --cell:         #DBCDB5;
+      --text:         #3A332B;
+      --text-sub:     #8A7E6E;
+      --accent:       #F2724B;
+      --on-accent:    #FFFFFF;
+      --fill:         #EFE6D6;
+      --shadow:       rgba(58,51,43,0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas:    #141210;
+        --board:     #211C17;
+        --cell:      #2C261F;
+        --text:      #F4ECDF;
+        --text-sub:  #A99E8C;
+        --accent:    #FF8A5B;
+        --on-accent: #1A120C;
+        --fill:      #262019;
+        --shadow:    rgba(0,0,0,0.30);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-family: ui-rounded, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--cell);
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-links { display: flex; gap: 20px; list-style: none; }
+    .nav-links a {
+      font-size: 0.9375rem;
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* MAIN */
+    main { flex: 1; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 72px 20px 64px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Tile strip — pure CSS, decorative */
+    .tile-strip {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 44px;
+      flex-wrap: wrap;
+    }
+    .tile {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.0625rem;
+      box-shadow: 0 4px 14px var(--shadow);
+      flex-shrink: 0;
+      transition: transform 0.18s;
+    }
+    .tile:hover { transform: scale(1.06); }
+    .t2   { background: #EFDFC8; color: #3A332B; }
+    .t4   { background: #E8C88A; color: #3A332B; }
+    .t8   { background: #E8956D; color: #fff; }
+    .t16  { background: #E87A4B; color: #fff; }
+    .t32  { background: #E86040; color: #fff; }
+    .t128 { background: #E5A830; color: #fff; }
+    .t2048 {
+      background: linear-gradient(135deg, #FFD65E 0%, #FF8E47 100%);
+      color: #3A332B;
+      box-shadow: 0 4px 18px rgba(242,114,75,0.40);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.25rem, 6vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.10;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .hero h1 span { color: var(--accent); }
+
+    .hero .pitch {
+      font-size: clamp(1.0625rem, 2.5vw, 1.25rem);
+      color: var(--text-sub);
+      line-height: 1.55;
+      max-width: 520px;
+      margin: 0 auto 36px;
+    }
+
+    /* Badges */
+    .badges {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .badge {
+      background: var(--fill);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* CTA */
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: var(--on-accent);
+      text-decoration: none;
+      border-radius: 16px;
+      padding: 16px 32px;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: opacity 0.15s, transform 0.15s;
+      box-shadow: 0 6px 20px rgba(242,114,75,0.35);
+    }
+    .cta:hover { opacity: 0.88; transform: scale(1.02); }
+    .cta svg { flex-shrink: 0; }
+
+    /* FEATURES */
+    .features {
+      background: var(--board);
+      padding: 64px 20px;
+    }
+    .features-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.625rem, 4vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 48px;
+      max-width: 520px;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--canvas);
+      border-radius: 24px;
+      padding: 28px;
+    }
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+      line-height: 1;
+    }
+    .feature-card h3 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      font-size: 0.9375rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    /* PRIVACY PROMISE */
+    .privacy {
+      padding: 64px 20px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .privacy-card {
+      background: var(--fill);
+      border-radius: 30px;
+      padding: 40px 36px;
+    }
+    .privacy-card h2 {
+      font-size: clamp(1.375rem, 3vw, 1.875rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .privacy-card p {
+      font-size: 1.0rem;
+      color: var(--text-sub);
+      line-height: 1.60;
+      margin-bottom: 24px;
+    }
+    .privacy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .privacy-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.9375rem;
+      line-height: 1.50;
+      color: var(--text);
+    }
+    .privacy-list .check {
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 0.05em;
+    }
+    .link-secondary {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+    }
+    .link-secondary:hover { text-decoration: underline; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--cell);
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      list-style: none;
+    }
+    .footer-links a {
+      font-size: 0.875rem;
+      color: var(--text-sub);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy {
+      font-size: 0.8125rem;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Mochi 2048</a>
+  <ul class="nav-links">
+    <li><a href="support.html">Support</a></li>
+    <li><a href="privacy-policy.html">Privacy</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="tile-strip" aria-hidden="true">
+      <div class="tile t2">2</div>
+      <div class="tile t4">4</div>
+      <div class="tile t8">8</div>
+      <div class="tile t16">16</div>
+      <div class="tile t32">32</div>
+      <div class="tile t128">128</div>
+      <div class="tile t2048">2048</div>
+    </div>
+
+    <h1>The 2048 that feels<br><span>like Apple built it.</span></h1>
+
+    <p class="pitch">
+      Buttery spring physics, a real merge pop, and absolutely zero ads or tracking.
+      Swipe. Feel the difference.
+    </p>
+
+    <div class="badges">
+      <span class="badge">Zero ads</span>
+      <span class="badge">Zero tracking</span>
+      <span class="badge">Free forever</span>
+      <span class="badge">Plays offline</span>
+    </div>
+
+    <!-- Replace href with your App Store URL once live -->
+    <a class="cta" href="https://apps.apple.com/app/mochi-2048/id000000000">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M14.82 10.76c-.02-2.04 1.67-3.02 1.74-3.07-0.95-1.39-2.43-1.58-2.96-1.60-1.26-.13-2.46.74-3.10.74-.63 0-1.62-.72-2.66-.70-1.37.02-2.63.80-3.34 2.03-1.42 2.46-.36 6.10 1.02 8.10.68.97 1.49 2.07 2.55 2.03 1.02-.04 1.41-.66 2.65-.66 1.24 0 1.59.66 2.67.64 1.10-.02 1.79-.99 2.46-1.97.78-1.12 1.10-2.22 1.12-2.27-.02-.01-2.14-.82-2.16-3.27zm-2.01-6.01c.56-.68.94-1.63.84-2.58-.81.03-1.79.54-2.37 1.21-.52.60-.98 1.57-.85 2.49.89.07 1.80-.46 2.38-1.12z"/>
+      </svg>
+      Download on the App Store
+    </a>
+  </section>
+
+  <section class="features">
+    <div class="features-inner">
+      <p class="section-label">What makes it different</p>
+      <h2 class="section-title">Physics, not animations. Feel, not timers.</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">🫧</div>
+          <h3>Spring physics on every move</h3>
+          <p>Tiles glide and settle with real spring physics. Merges land with a scale punch you feel in your thumb — never a cross-fade.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">✦</div>
+          <h3>The 2048 moment</h3>
+          <p>The first time that tile appears, the board celebrates. A radial bloom, confetti, a haptic flourish — it happens once per game and earns it.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">↩️</div>
+          <h3>Single-step undo</h3>
+          <p>Fat-finger a swipe? Tap undo. The board and score snap back exactly, no penalty. A small mercy that makes every session feel fair.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">🌗</div>
+          <h3>Bespoke light and dark</h3>
+          <p>Both modes are designed end-to-end — warm cream in light, deep cocoa in dark. No default system surfaces anywhere.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">♿</div>
+          <h3>Built for everyone</h3>
+          <p>Full VoiceOver support with directional move announcements, Dynamic Type, and a Reduce Motion mode that swaps springs for crisp fades.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">🔇</div>
+          <h3>Nothing in the way</h3>
+          <p>No ads. No interstitials. No rating prompts mid-game. No account. No load screen. Open it and you are already playing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="privacy">
+    <div class="privacy-card">
+      <p class="section-label">Privacy</p>
+      <h2>We collect nothing. Literally.</h2>
+      <p>
+        Mochi 2048 makes zero network calls. There are no analytics SDKs, no ad SDKs,
+        and no third-party code of any kind. The only thing stored is your best score —
+        on your device, in Apple's standard UserDefaults, never leaving your phone.
+      </p>
+      <ul class="privacy-list">
+        <li><span class="check">✓</span> No data collected — not your name, location, usage, or anything else</li>
+        <li><span class="check">✓</span> No tracking — no identifiers, no fingerprinting, no analytics</li>
+        <li><span class="check">✓</span> No network calls — works fully offline, always</li>
+        <li><span class="check">✓</span> No ads — no ad SDK, no interstitials, no banners, ever</li>
+        <li><span class="check">✓</span> Local-only storage — best score lives on your device and nowhere else</li>
+      </ul>
+      <a class="link-secondary" href="privacy-policy.html">Read the full privacy policy →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <ul class="footer-links">
+    <li><a href="support.html">Support</a></li>
+    <li><a href="privacy-policy.html">Privacy Policy</a></li>
+  </ul>
+  <p class="footer-copy">&copy; 2026 Muntazir Mehdi. Mochi 2048.</p>
+</footer>
+
+</body>
+</html>

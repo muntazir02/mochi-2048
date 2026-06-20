@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support — Mochi 2048</title>
+  <meta name="description" content="How to play Mochi 2048, tips, FAQ, and how to get in touch.">
+  <style>
+    :root {
+      --canvas:    #F7F2E9;
+      --board:     #E9DDC9;
+      --cell:      #DBCDB5;
+      --text:      #3A332B;
+      --text-sub:  #8A7E6E;
+      --accent:    #F2724B;
+      --on-accent: #FFFFFF;
+      --fill:      #EFE6D6;
+      --shadow:    rgba(58,51,43,0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas:    #141210;
+        --board:     #211C17;
+        --cell:      #2C261F;
+        --text:      #F4ECDF;
+        --text-sub:  #A99E8C;
+        --accent:    #FF8A5B;
+        --on-accent: #1A120C;
+        --fill:      #262019;
+        --shadow:    rgba(0,0,0,0.30);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-family: ui-rounded, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--cell);
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 20px; list-style: none; }
+    .nav-links a {
+      font-size: 0.9375rem;
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    main { flex: 1; padding: 56px 20px 80px; }
+    .page-wrap { max-width: 680px; margin: 0 auto; }
+
+    .page-header {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--cell);
+    }
+    .page-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .page-header h1 {
+      font-size: clamp(1.875rem, 5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    /* Sections */
+    .support-section { margin-bottom: 48px; }
+    .support-section h2 {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 20px;
+    }
+
+    /* How to play card */
+    .how-to-play {
+      background: var(--fill);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 48px;
+    }
+    .how-to-play h2 {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 20px;
+    }
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 0.875rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-body h3 {
+      font-size: 1.0rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .step-body p {
+      font-size: 0.9375rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .control-card {
+      background: var(--board);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+    .control-icon {
+      font-size: 1.75rem;
+      margin-bottom: 10px;
+    }
+    .control-card h3 {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .control-card p {
+      font-size: 0.8125rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    /* FAQ */
+    .faq { display: flex; flex-direction: column; gap: 2px; }
+    .faq-item {
+      background: var(--fill);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .faq-item + .faq-item { margin-top: 2px; }
+    .faq-item:first-child { border-radius: 16px 16px 4px 4px; }
+    .faq-item:last-child  { border-radius: 4px 4px 16px 16px; }
+    .faq-item:only-child  { border-radius: 16px; }
+
+    details { }
+    details summary {
+      list-style: none;
+      padding: 20px 24px;
+      font-size: 1.0rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after {
+      content: "+";
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--text-sub);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    details[open] summary::after {
+      transform: rotate(45deg);
+    }
+    details .faq-answer {
+      padding: 0 24px 20px;
+      font-size: 0.9375rem;
+      color: var(--text-sub);
+      line-height: 1.60;
+    }
+    details .faq-answer a { color: var(--accent); }
+    details .faq-answer p + p { margin-top: 10px; }
+
+    /* Contact */
+    .contact-card {
+      background: var(--board);
+      border-radius: 24px;
+      padding: 32px;
+      text-align: center;
+    }
+    .contact-card .icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .contact-card h2 {
+      font-size: 1.375rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .contact-card p {
+      font-size: 0.9375rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+      max-width: 400px;
+      margin: 0 auto 24px;
+    }
+    .contact-button {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--on-accent);
+      text-decoration: none;
+      border-radius: 14px;
+      padding: 14px 28px;
+      font-size: 1.0rem;
+      font-weight: 700;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .contact-button:hover { opacity: 0.88; transform: scale(1.02); }
+    .contact-email-plain {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.875rem;
+      color: var(--text-sub);
+    }
+
+    footer {
+      border-top: 1px solid var(--cell);
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      list-style: none;
+    }
+    .footer-links a {
+      font-size: 0.875rem;
+      color: var(--text-sub);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.8125rem; color: var(--text-sub); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Mochi 2048</a>
+  <ul class="nav-links">
+    <li><a href="privacy-policy.html">Privacy</a></li>
+    <li><a href="index.html">Home</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <p class="page-label">Help</p>
+      <h1>Support</h1>
+    </div>
+
+    <!-- How to play -->
+    <div class="how-to-play">
+      <h2>How to play</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Swipe to slide</h3>
+            <p>Swipe in any direction — up, down, left, or right — to slide every tile on the board in that direction at once.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Merge matching tiles</h3>
+            <p>When two tiles with the same number collide, they merge into one tile with their combined value. Two 4s become an 8, two 8s become a 16, and so on.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Keep the board alive</h3>
+            <p>After every swipe, a new tile (2 or 4) appears on the board. The game ends when no moves remain — the board is full and no adjacent tiles match.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Reach 2048</h3>
+            <p>Combine tiles until you build the 2048 tile. The board celebrates. You can keep going for a higher score — or start fresh with New Game.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="support-section">
+      <h2>Controls</h2>
+      <div class="controls-grid">
+        <div class="control-card">
+          <div class="control-icon" aria-hidden="true">↑↓←→</div>
+          <h3>Swipe</h3>
+          <p>Slide all tiles in any direction</p>
+        </div>
+        <div class="control-card">
+          <div class="control-icon" aria-hidden="true">↩️</div>
+          <h3>Undo</h3>
+          <p>Rewind your last move — board and score snap back</p>
+        </div>
+        <div class="control-card">
+          <div class="control-icon" aria-hidden="true">✦</div>
+          <h3>New Game</h3>
+          <p>Start fresh with a smooth reset animation</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="support-section">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+
+        <div class="faq-item">
+          <details>
+            <summary>Does Mochi 2048 require an internet connection?</summary>
+            <div class="faq-answer">
+              <p>No. The app works completely offline. It makes zero network calls and never needs an internet connection to play.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>What does the app store on my device?</summary>
+            <div class="faq-answer">
+              <p>Only your best score. It is saved in Apple's standard UserDefaults on your device and is cleared when you delete the app. Nothing is ever sent anywhere.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>Is there an account or login?</summary>
+            <div class="faq-answer">
+              <p>No. There are no accounts, no sign-in, no Game Center integration. Open the app and you are already playing.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>Will my best score carry over if I get a new iPhone?</summary>
+            <div class="faq-answer">
+              <p>Your best score is stored locally on your device. If you restore your new iPhone from an iCloud or iTunes backup, the score will be included in that backup. If you set up the new phone without restoring a backup, the score does not transfer automatically.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>How does undo work?</summary>
+            <div class="faq-answer">
+              <p>Tap the Undo button to reverse your most recent swipe. The board and your score both snap back exactly to how they were before that move. Undo is limited to one step — it cannot undo multiple moves in a row.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>What happens after I reach 2048?</summary>
+            <div class="faq-answer">
+              <p>The board celebrates with a bloom and a haptic flourish — that's the moment the game is designed around. You can keep playing to push for a higher score, or tap New Game to start over. The game never forces you to stop.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>Can I turn off haptics?</summary>
+            <div class="faq-answer">
+              <p>Yes. There is a haptics toggle in the app's settings. The game also automatically respects your system-level haptics setting.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>Does the app support VoiceOver?</summary>
+            <div class="faq-answer">
+              <p>Yes. The board is fully labelled for VoiceOver. Each tile cell announces its value, position, and — after a swipe — the direction of the move and the new score. Decorative animations are hidden from VoiceOver.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>I have Reduce Motion turned on. Will the game feel different?</summary>
+            <div class="faq-answer">
+              <p>With Reduce Motion enabled, spring animations are replaced with a fast, crisp fade. The game remains fully playable and correct — nothing is removed, just the physics-based motion is swapped for a still transition.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>Is Mochi 2048 really free? Are there in-app purchases?</summary>
+            <div class="faq-answer">
+              <p>Yes, it is free. The full game — all mechanics, Undo, and the default theme — are always free. There are no ads and no paywalls. An optional cosmetic theme pack may be offered in a future update, but the core game will remain free forever.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="faq-item">
+          <details>
+            <summary>What iOS version does Mochi 2048 require?</summary>
+            <div class="faq-answer">
+              <p>Mochi 2048 requires iOS 17 or later.</p>
+            </div>
+          </details>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="contact-card">
+      <div class="icon" aria-hidden="true">✉️</div>
+      <h2>Get in touch</h2>
+      <p>Found a bug, have a suggestion, or just want to say hello? Send us a message and we'll get back to you.</p>
+      <a class="contact-button" href="mailto:muntazir02@gmail.com">Email Support</a>
+      <span class="contact-email-plain">muntazir02@gmail.com</span>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="privacy-policy.html">Privacy Policy</a></li>
+    <li><a href="support.html">Support</a></li>
+  </ul>
+  <p class="footer-copy">&copy; 2026 Muntazir Mehdi. Mochi 2048.</p>
+</footer>
+
+</body>
+</html>
